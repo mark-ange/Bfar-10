@@ -1,0 +1,106 @@
+{
+  "info": {
+    "name": "BFAR LTP Activity 4",
+    "_postman_id": "a6e9d2de-f8a8-4a18-a1be-70e97ac1af30",
+    "description": "Educational API collection for the BFAR Region X Local Transport Permit prototype.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "GET Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/health", "host": ["{{baseUrl}}"], "path": ["api", "health"] }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+        "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+        "const body = pm.response.json();",
+        "pm.test(\"Health response structure is valid\", function () { pm.expect(body).to.have.property(\"success\", true); pm.expect(body).to.have.property(\"database\", \"connected\"); });"
+      ] } }]
+    },
+    {
+      "name": "GET All Applications",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/applications?page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["api", "applications"], "query": [{"key":"page","value":"1"},{"key":"limit","value":"10"}] }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+        "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+        "const body = pm.response.json();",
+        "pm.test(\"Applications response structure is valid\", function () { pm.expect(body).to.have.property(\"success\", true); pm.expect(body.data).to.be.an(\"array\"); pm.expect(body).to.have.property(\"pagination\"); });"
+      ] } }]
+    },
+    {
+      "name": "GET Species Catalog",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/species", "host": ["{{baseUrl}}"], "path": ["api", "species"] }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Status is 200\", function () { pm.response.to.have.status(200); });",
+        "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+        "const body = pm.response.json();",
+        "pm.test(\"Species response structure is valid\", function () { pm.expect(body).to.have.property(\"success\", true); pm.expect(body.data).to.be.an(\"array\"); });"
+      ] } }]
+    },
+    {
+      "name": "POST Submit Application",
+      "event": [
+        { "listen": "prerequest", "script": { "type": "text/javascript", "exec": [
+          "const requestId = \"ltp-demo-\" + pm.variables.replaceIn(\"{{$timestamp}}\") + \"-\" + Math.random().toString(36).slice(2, 8);",
+          "pm.collectionVariables.set(\"duplicateClientRequestId\", requestId);"
+        ] } },
+        { "listen": "test", "script": { "type": "text/javascript", "exec": [
+          "pm.test(\"Status is 201\", function () { pm.response.to.have.status(201); });",
+          "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+          "const body = pm.response.json();",
+          "pm.test(\"Application was created\", function () { pm.expect(body.success).to.eql(true); pm.expect(body.data).to.have.property(\"id\"); pm.expect(body.data).to.have.property(\"referenceNumber\"); pm.expect(body.data.status).to.eql(\"Submitted\"); });"
+        ] } }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"clientRequestId\": \"{{duplicateClientRequestId}}\",\n  \"applicantName\": \"Juan Dela Cruz\",\n  \"applicantEmail\": \"juan@example.com\",\n  \"shipperName\": \"Juan Dela Cruz\",\n  \"consigneeName\": \"Maria Santos\",\n  \"origin\": \"Cagayan de Oro City\",\n  \"destination\": \"Iligan City\",\n  \"transportMode\": \"Land Transport\",\n  \"transportId\": \"TRUCK-001\",\n  \"departureDate\": \"2026-12-20\",\n  \"commodities\": [\n    {\n      \"commonName\": \"Milkfish\",\n      \"scientificName\": \"Chanos chanos\",\n      \"quantity\": 100,\n      \"unit\": \"kg\"\n    }\n  ]\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] }
+      }
+    },
+    {
+      "name": "POST Duplicate Application",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"clientRequestId\": \"{{duplicateClientRequestId}}\",\n  \"applicantName\": \"Juan Dela Cruz\",\n  \"applicantEmail\": \"juan@example.com\",\n  \"shipperName\": \"Juan Dela Cruz\",\n  \"consigneeName\": \"Maria Santos\",\n  \"origin\": \"Cagayan de Oro City\",\n  \"destination\": \"Iligan City\",\n  \"transportMode\": \"Land Transport\",\n  \"transportId\": \"TRUCK-001\",\n  \"departureDate\": \"2026-12-20\",\n  \"commodities\": [{ \"commonName\": \"Milkfish\", \"scientificName\": \"Chanos chanos\", \"quantity\": 100, \"unit\": \"kg\" }]\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Status is 409\", function () { pm.response.to.have.status(409); });",
+        "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+        "const body = pm.response.json();",
+        "pm.test(\"Duplicate response structure is valid\", function () { pm.expect(body.success).to.eql(false); pm.expect(body).to.have.property(\"message\"); pm.expect(body.error.code).to.eql(\"DUPLICATE_REQUEST\"); });"
+      ] } }]
+    },
+    {
+      "name": "POST Invalid Application",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\n  \"clientRequestId\": \"invalid-test-request\",\n  \"applicantName\": \"\",\n  \"applicantEmail\": \"not-an-email\",\n  \"commodities\": []\n}", "options": { "raw": { "language": "json" } } },
+        "url": { "raw": "{{baseUrl}}/api/applications", "host": ["{{baseUrl}}"], "path": ["api", "applications"] }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test(\"Status is 400\", function () { pm.response.to.have.status(400); });",
+        "pm.test(\"Content-Type is JSON\", function () { pm.response.to.be.header(\"Content-Type\", /json/); });",
+        "const body = pm.response.json();",
+        "pm.test(\"Validation error structure is valid\", function () { pm.expect(body.success).to.eql(false); pm.expect(body).to.have.property(\"message\"); pm.expect(body.error.code).to.eql(\"VALIDATION_ERROR\"); });"
+      ] } }]
+    }
+  ],
+  "variable": [
+    { "key": "duplicateClientRequestId", "value": "" }
+  ]
+}

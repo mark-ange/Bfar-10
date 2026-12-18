@@ -1,0 +1,15 @@
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: bfar_ltp
+      POSTGRES_USER: bfar
+      POSTGRES_PASSWORD: bfar_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - bfar_ltp_data:/var/lib/postgresql
+
+volumes:
+  bfar_ltp_data:
